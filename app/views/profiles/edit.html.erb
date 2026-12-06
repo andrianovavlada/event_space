@@ -1,0 +1,56 @@
+<% content_for :title, "Редактирование профиля — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <header class="bookings-heading">
+    <h1>Редактирование профиля</h1>
+    <%= link_to "Вернуться в профиль", profile_path, class: "account-button" %>
+  </header>
+  <div class="venue-panel">
+    <%= form_with model: @user, url: profile_path, method: :patch, class: "auth-form" do |form| %>
+      <% other_errors = @user.errors.reject { |error| error.attribute == :phone } %>
+      <% if other_errors.any? %>
+        <ul class="field-error" role="alert">
+          <% other_errors.each do |error| %>
+            <li><%= error.message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <fieldset class="profile-fields">
+        <legend>Контактные данные</legend>
+        <div class="auth-field">
+          <%= form.label :name, "Имя" %>
+          <%= form.text_field :name, required: true, minlength: 2, maxlength: 60, autocomplete: "name" %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :email, "Электронная почта" %>
+          <%= form.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+        </div>
+        <div class="auth-field">
+          <% phone_error = @user.errors[:phone].first %>
+          <%= form.label :phone, "Контактный телефон" %>
+          <%= form.telephone_field :phone, maxlength: User::PHONE_MAX_LENGTH, autocomplete: "tel",
+                aria: { invalid: phone_error.present?.to_s, describedby: ("profile-phone-error" if phone_error) } %>
+          <% if phone_error %>
+            <small id="profile-phone-error" class="field-error" role="alert"><%= phone_error %></small>
+          <% end %>
+        </div>
+      </fieldset>
+      <fieldset class="profile-fields">
+        <legend>Пароль</legend>
+        <div class="auth-field">
+          <%= form.label :password_challenge, "Текущий пароль" %>
+          <%= form.password_field :password_challenge, autocomplete: "current-password" %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :password, "Новый пароль" %>
+          <%= form.password_field :password, minlength: 8, maxlength: 72, autocomplete: "new-password" %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :password_confirmation, "Повторите новый пароль" %>
+          <%= form.password_field :password_confirmation, autocomplete: "new-password" %>
+        </div>
+      </fieldset>
+      <%= form.submit "Сохранить изменения", class: "auth-submit" %>
+    <% end %>
+  </div>
+</section>

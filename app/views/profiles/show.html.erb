@@ -1,0 +1,15 @@
+<% content_for :title, "Профиль — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <h1>Профиль</h1>
+
+  <div class="venue-panel">
+    <dl class="profile-details">
+      <div><dt>Имя</dt><dd><%= current_user.name %></dd></div>
+      <div><dt>Электронная почта</dt><dd><%= current_user.email %></dd></div>
+      <div><dt>Контактный телефон</dt><dd><%= current_user.phone.presence || "Не указан" %></dd></div>
+      <div><dt>Роль</dt><dd><%= current_user.role.name %></dd></div>
+    </dl>
+    <%= link_to "Редактировать профиль", edit_profile_path, class: "auth-submit profile-edit-button" %>
+  </div>
+</section>
