@@ -1,0 +1,16 @@
+<% url = entry.persisted? ? admin_catalog_path(@catalog, entry) : admin_catalogs_path(@catalog) %>
+<%= form_with model: entry, scope: :entry, url: url, class: "auth-form booking-form",
+      namespace: entry.persisted? ? "entry_#{entry.id}" : "new_entry" do |form| %>
+  <%= render "admin/form_errors", record: entry %>
+  <div class="auth-field">
+    <%= form.label :name, "Название" %>
+    <%= form.text_field :name, required: true %>
+  </div>
+  <% if entry.respond_to?(:description) %>
+    <div class="auth-field">
+      <%= form.label :description, "Описание" %>
+      <%= form.text_area :description, rows: 2 %>
+    </div>
+  <% end %>
+  <%= form.submit(entry.persisted? ? "Сохранить изменения" : "Добавить", class: "account-button") %>
+<% end %>

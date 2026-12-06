@@ -1,0 +1,48 @@
+<% content_for :title, "Управление бронированиями — EventSpace" %>
+
+<section class="container bookings-page">
+  <header class="bookings-heading"><h1>Управление бронированиями</h1></header>
+  <% if @bookings.empty? %><p>Заявок пока нет.</p><% end %>
+  <div class="bookings-list">
+    <% @bookings.each do |booking| %>
+      <article class="venue-panel booking-card">
+        <header class="booking-card-heading">
+          <h2><%= booking.venue.name %></h2>
+          <span class="booking-status booking-status--<%= booking.booking_status.code %>"><%= booking.booking_status.name %></span>
+        </header>
+        <p><strong><%= booking.start_at.strftime("%d.%m.%Y, %H:%M") %> – <%= booking.end_at.strftime("%H:%M") %> МСК</strong></p>
+        <p><%= booking.user.name %> · <%= booking.user.email %></p>
+        <% if booking.guest_count %><p>Участники: <%= booking.guest_count %></p><% end %>
+        <% if booking.event_name.present? %><p><strong><%= booking.event_name %></strong></p><% end %>
+        <% if booking.comment.present? %><p><%= booking.comment %></p><% end %>
+        <% if booking.admin_comment.present? %>
+          <p class="admin-review-body"><strong>Комментарий администратора</strong><br><%= booking.admin_comment %></p>
+        <% end %>
+        <div class="booking-actions">
+          <% if booking.booking_status.code == "pending" && booking.start_at.future? %>
+            <%= button_to "Принять бронирование", status_admin_booking_path(booking), method: :patch,
+                  params: { status_code: "confirmed" }, class: "account-button" %>
+          <% end %>
+        </div>
+        <% if booking.rejectable? %>
+          <%= tag.details class: "admin-rejection", open: @rejection_booking_id == booking.id do %>
+            <summary class="account-button">Отклонить</summary>
+            <%= form_with url: status_admin_booking_path(booking), method: :patch,
+                  namespace: "reject_#{booking.id}", class: "auth-form booking-form" do |form| %>
+              <%= hidden_field_tag :status_code, "rejected", id: nil %>
+              <% if @rejection_booking_id == booking.id %>
+                <p class="field-error" role="alert"><%= @rejection_error %></p>
+              <% end %>
+              <div class="auth-field">
+                <%= form.label :admin_comment, "Причина отклонения" %>
+                <%= form.text_area :admin_comment, value: (@rejection_reason if @rejection_booking_id == booking.id),
+                      rows: 2, maxlength: Booking::ADMIN_COMMENT_LIMIT, required: true %>
+              </div>
+              <%= form.submit "Подтвердить отклонение", class: "account-button" %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+</section>
