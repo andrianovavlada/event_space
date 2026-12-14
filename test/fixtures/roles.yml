@@ -1,0 +1,7 @@
+client:
+  name: Клиент
+  code: client
+
+admin:
+  name: Администратор
+  code: admin

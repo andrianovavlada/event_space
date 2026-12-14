@@ -10,6 +10,12 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    def create_venue(**attributes)
+      defaults = {
+        city: cities(:sample), venue_type: venue_types(:sample), address: "ул. Тестовая, 1",
+        capacity: 20, hourly_rate: 1000, description: "Описание площадки"
+      }
+      Venue.create!(**defaults.merge(attributes))
+    end
   end
 end

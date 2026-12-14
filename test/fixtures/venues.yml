@@ -4,8 +4,16 @@ one:
   name: MyString
   address: MyString
   capacity: 1
+  city: sample
+  venue_type: sample
+  description: Описание площадки
+  hourly_rate: 1000
 
 two:
   name: MyString
   address: MyString
   capacity: 1
+  city: sample
+  venue_type: sample
+  description: Описание площадки
+  hourly_rate: 1000

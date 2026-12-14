@@ -1,0 +1,19 @@
+pending:
+  name: Ожидает подтверждения
+  code: pending
+
+confirmed:
+  name: Подтверждено
+  code: confirmed
+
+cancelled:
+  name: Отменено
+  code: cancelled
+
+completed:
+  name: Завершено
+  code: completed
+
+rejected:
+  name: Отклонено
+  code: rejected

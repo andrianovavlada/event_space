@@ -1,4 +1,73 @@
-# Демонстрационные данные для локального запуска.
+# При загрузке schema.rb миграции со справочниками не выполняются.
+{
+  "client" => [ "Клиент", "Поиск площадок, бронирование, избранное, отзывы и управление своим профилем" ],
+  "admin" => [ "Администратор", "Управление приложением, пользователями, ролями и справочниками" ]
+}.each do |code, (name, description)|
+  role = Role.find_or_initialize_by(code: code)
+  role.name ||= name
+  role.description ||= description
+  role.save!
+end
+
+{
+  "pending" => [ "На рассмотрении", "Заявка создана и ожидает рассмотрения" ],
+  "confirmed" => [ "Подтверждено", "Заявка одобрена администратором" ],
+  "cancelled" => [ "Отменено", "Бронирование отменено" ],
+  "completed" => [ "Завершено", "Временной интервал подтверждённого бронирования завершился" ],
+  "rejected" => [ "Отклонено", "Заявка отклонена администратором" ]
+}.each do |code, (name, description)|
+  status = BookingStatus.find_or_initialize_by(code: code)
+  status.name = name if status.new_record? || (code == "pending" && status.name == "Ожидает подтверждения")
+  status.description ||= description
+  status.save!
+end
+
+# Демонстрационные площадки.
+venue_types = {
+  "Конференц-зал" => [ "Конференц-зал", "Конференц-зал «Волга»", "Конференц-зал «Север»" ],
+  "Переговорная" => [ "Переговорная", "Переговорная «Клён»", "Переговорная «Точка»" ],
+  "Зал для семинаров" => [ "Зал для семинаров" ],
+  "Учебный зал" => [ "Зал «Мастерская»", "Аудитория «Диалог»" ],
+  "Лекторий" => [ "Лекторий «Практика»" ],
+  "Студия" => [ "Студия «Свет»" ],
+  "Лофт" => [ "Лофт «Кирпич»" ]
+}
+
+# Переименовываем прежние демозаписи без создания новых площадок.
+venue_names = {
+  "Конференц-зал" => "Конференц-зал «№7»",
+  "Переговорная" => "Переговорная «№1»",
+  "Зал для семинаров" => "Зал для семинаров «Снег»",
+  "Переговорная «Клён»" => "Переговорная «Клен»",
+  "Зал «Мастерская»" => "Учебный зал «Мастерская»",
+  "Лофт «Кирпич»" => "Лофт «Бамбук»",
+  "Аудитория «Диалог»" => "Учебный зал «Диалог»"
+}
+
+venue_purposes = {
+  "Конференц-зал" => "Конференции, презентации, пленарные заседания, форумы, публичные выступления",
+  "Переговорная" => "Собеседования, рабочие встречи и видеозвонки",
+  "Зал для семинаров" => "Семинары и занятия с работой в группах",
+  "Учебный зал" => "Тренинги, семинары и встречи сообществ",
+  "Лекторий" => "Публичные лекции, дискуссии и встречи",
+  "Студия" => "Фотосъёмки, презентации и творческие занятия",
+  "Лофт" => "Выставки, презентации и неформальные встречи"
+}
+
+equipment_names = [ "Проектор", "Экран", "Микрофон", "Аудиосистема", "Wi-Fi", "Кондиционер", "Флипчарт", "Телевизор" ]
+equipment_names.each { |name| Equipment.find_or_create_by!(name: name) }
+
+venue_equipment = {
+  "Конференц-зал" => [ "Проектор", "Экран", "Микрофон" ],
+  "Переговорная" => [ "Экран" ],
+  "Зал для семинаров" => [ "Проектор", "Флипчарт" ],
+  "Конференц-зал «Волга»" => [ "Экран", "Микрофон" ],
+  "Переговорная «Клён»" => [ "Экран" ],
+  "Зал «Мастерская»" => [ "Флипчарт" ],
+  "Аудитория «Диалог»" => [ "Экран" ],
+  "Переговорная «Точка»" => [ "Экран" ]
+}
+
 [
   [ "Конференц-зал", "Москва", "ул. Центральная, 10", 100, 5500,
    "Зал для конференций и презентаций. Сцену видно из последних рядов, а докладчик может подключить ноутбук к проектору. В комплект входят экран, микрофоны и стойка для выступлений.\n\nПеред входом в зал можно разместить стойку регистрации и стол для раздаточных материалов. Для пленарных заседаний подходит театральная рассадка, а для обсуждений можно объединить столы в несколько групп.",
@@ -29,39 +98,58 @@
    "Переговорная для командных встреч, демонстраций продукта и обсуждения планов. За общим столом удобно работать с документами и подключать ноутбуки к экрану.\n\nМаркерная доска подходит для схем и коротких заметок. У стены есть отдельная поверхность для материалов, чтобы освободить место на столе." ]
 ].each do |name, city_name, street, capacity, rate, description, previous_description|
   address = "#{city_name}, #{street}"
-  venue = Venue.find_or_initialize_by(name: name, address: address)
-  configure_calendar = venue.new_record? || venue.city_id.nil?
+  new_name = venue_names.fetch(name, name)
+  venue = Venue.find_by(name: new_name, address: address) ||
+    Venue.find_or_initialize_by(name: name, address: address)
+  venue.name = new_name
   venue.city ||= City.find_or_create_by!(name: city_name)
+  type_name = venue_types.find { |_, names| names.include?(name) }.first
+  venue.venue_type = VenueType.find_or_create_by!(name: type_name)
   venue.capacity ||= capacity
   venue.hourly_rate ||= rate
-  venue.description = description if venue.description.blank? || venue.description == previous_description
-  venue.availability_configured = true if configure_calendar
+  details = venue.description.blank? || venue.description == previous_description ? description : venue.description
+  purpose = "#{venue_purposes.fetch(type_name)}."
+  venue.description = "#{purpose}\n\n#{details}" unless details.start_with?(purpose)
   venue.save!
+
+  Equipment.where(name: venue_equipment.fetch(name, [])).each do |item|
+    venue.venue_equipment_entries.find_or_create_by!(equipment: item)
+  end
 end
 
 # Демо-аккаунты с простыми паролями предназначены для локального запуска.
 if Rails.env.development?
   [
-    [ 3, "Анна", "Конференц-зал", 5, "Провели презентацию на 60 человек. С задних рядов хорошо виден экран, микрофоны работали без перебоев." ],
-    [ 4, "Илья", "Переговорная", 4, "Подключили ноутбук к экрану без проблем. Для нашей команды из восьми человек места хватило." ],
-    [ 5, "Мария", "Зал для семинаров", 5, "За десять минут переставили столы для работы в группах. Проектор был готов к началу занятия." ],
-    [ 6, "Павел", "Конференц-зал", 4, "В фойе хватило места для регистрации. Во время выступлений гостям было удобно проходить между рядами." ],
-    [ 7, "Софья", "Лекторий «Практика»", 5, "Провели показ и обсуждение. Плотные шторы помогли затемнить зал даже в дневное время." ]
-  ].each do |number, name, venue_name, rating, body|
+    [ "Анна", "Конференц-зал «№7»", 60, 5, "Провели презентацию. Экран хорошо виден с задних рядов." ],
+    [ "Илья", "Переговорная «№1»", 8, 4, "Подключили ноутбук к экрану и спокойно провели рабочую встречу." ],
+    [ "Мария", "Зал для семинаров «Снег»", 20, 5, "Столы быстро переставили для работы в группах. Проектор был готов к началу." ],
+    [ "Павел", "Конференц-зал «Волга»", 90, 5, "В фойе хватило места для регистрации. Все спикеры хорошо слышали друг друга." ],
+    [ "Софья", "Лекторий «Практика»", 30, 5, "После показа провели дискуссию. Плотные шторы помогли затемнить зал." ],
+    [ "Артём", "Лофт «Бамбук»", 45, 4, "Для выставки удобно расставили стенды, а в центре осталось место для гостей." ],
+    [ "Елена", "Переговорная «Клен»", 6, 5, "Видеозвонок прошёл без помех. Материалы на экране были видны всем." ],
+    [ "Дмитрий", "Учебный зал «Диалог»", 25, 4, "Для тренинга поставили столы полукругом. Розеток для ноутбуков хватило." ],
+    [ "Виктория", "Студия «Свет»", 12, 5, "Большие окна дали хороший естественный свет для съёмки." ],
+    [ "Максим", "Учебный зал «Мастерская»", 18, 5, "Разбили участников на команды. Рабочих столов и места для демонстрации хватило." ]
+  ].each.with_index(1) do |(name, venue_name, guests, rating, body), number|
     User.transaction do
       password = "test#{number}test"
-      user = User.find_or_create_by!(email: "test#{number}@mail.ru") do |account|
+      phone = format("880055535%02d", number)
+      user = User.find_or_create_by!(email: "test#{number}@event.ru") do |account|
         account.name = name
+        account.phone = phone
         account.password = password
         account.password_confirmation = password
       end
       next unless user.client? && user.authenticate(password)
 
+      user.update!(phone: phone) if user.phone.blank?
       venue = Venue.find_by!(name: venue_name)
-      start_at = Time.zone.local(2026, 11, number, 14)
+      start_at = Time.zone.local(2026, 11, 10 + number, 14)
       booking = user.bookings.find_or_create_by!(venue: venue, start_at: start_at) do |record|
         record.end_at = start_at + 2.hours
-        record.status = :completed
+        record.booking_status = BookingStatus.find_by!(code: "completed")
+        record.guest_count = guests
+        record.total_price = venue.hourly_rate * 2
       end
       Review.find_or_create_by!(booking: booking) do |review|
         review.user = user
