@@ -1,0 +1,9 @@
+<% content_for :title, "Бронирование — EventSpace" %>
+
+<section class="container bookings-page">
+  <header class="bookings-heading">
+    <h1>Бронирование</h1>
+    <%= link_to "Мои бронирования", my_bookings_path, class: "account-button" %>
+  </header>
+  <%= render "card", booking: @booking, heading: :h2 %>
+</section>

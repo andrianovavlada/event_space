@@ -2,7 +2,7 @@
 
 <section class="container venue-catalog">
   <h1>Площадки</h1>
-  <%= render "search", cities: @cities, filters: @filters %>
+  <%= render "search", cities: @cities, venue_types: @venue_types, filters: @filters %>
 
   <% if @filters.values.any?(&:present?) %>
     <p><%= link_to "Сбросить фильтры", venues_path, class: "text-link" %></p>

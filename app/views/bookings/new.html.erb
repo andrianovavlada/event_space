@@ -1,0 +1,65 @@
+<% content_for :title, "Бронирование — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <header class="bookings-heading">
+    <h1>Бронирование</h1>
+    <%= link_to "К площадке", venue_path(@venue, date: @date.iso8601), class: "account-button" %>
+  </header>
+  <div class="venue-panel">
+    <h2><%= @venue.name %></h2>
+    <p><%= venue_full_address(@venue) %> · <%= venue_hourly_rate(@venue) %></p>
+    <%= form_with url: new_venue_booking_path(@venue), method: :get, class: "venue-date-form" do |form| %>
+      <div class="auth-field">
+        <%= form.label :date, "Дата мероприятия (МСК)" %>
+        <%= form.date_field :date, value: @date, min: Date.current, required: true %>
+      </div>
+      <%= form.submit "Показать свободные часы", class: "account-button" %>
+    <% end %>
+
+    <% if @booking.errors.any? %>
+      <ul class="field-error" role="alert">
+        <% @booking.errors.each do |error| %><li><%= error.message %></li><% end %>
+      </ul>
+    <% end %>
+
+    <% if @slots.empty? %>
+      <p>На эту дату свободных часов нет. Выберите другую дату.</p>
+    <% else %>
+      <% starts = @slots.map { |start_at, _| [start_at.strftime("%H:%M"), start_at.hour] } %>
+      <% ends = @slots.map { |_, end_at| [end_at.strftime("%H:%M"), end_at.hour] } %>
+      <%= form_with model: @booking, url: venue_bookings_path(@venue), class: "auth-form booking-form",
+            data: { controller: "booking", booking_rate_value: @venue.hourly_rate.to_s("F") } do |form| %>
+        <%= form.hidden_field :date, value: @date %>
+        <fieldset class="profile-fields">
+          <legend>Свободные часы</legend>
+          <div class="booking-hour-fields">
+            <div class="auth-field">
+              <%= form.label :start_hour, "Начало" %>
+              <%= form.select :start_hour, options_for_select(starts, @start_hour), { include_blank: "Выберите время" },
+                    required: true, data: { booking_target: "start", action: "booking#updateEndTimes" } %>
+            </div>
+            <div class="auth-field">
+              <%= form.label :end_hour, "Окончание" %>
+              <%= form.select :end_hour, options_for_select(ends, @end_hour), { include_blank: "Выберите время" },
+                    required: true, data: { booking_target: "end", action: "booking#updateTotal" } %>
+            </div>
+          </div>
+          <output data-booking-target="total" aria-live="polite">Выберите начало и окончание для расчёта стоимости.</output>
+        </fieldset>
+        <div class="auth-field">
+          <%= form.label :guest_count, "Количество участников" %>
+          <%= form.number_field :guest_count, min: 1, max: @venue.capacity, required: true %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :event_name, "Название мероприятия" %>
+          <%= form.text_field :event_name, maxlength: 120 %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :comment, "Комментарий" %>
+          <%= form.text_area :comment, maxlength: 2000, rows: 3 %>
+        </div>
+        <%= form.submit "Отправить заявку", class: "auth-submit" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

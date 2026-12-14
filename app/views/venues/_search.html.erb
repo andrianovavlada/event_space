@@ -25,6 +25,19 @@
       </div>
     </div>
 
+    <div class="search-field">
+      <div class="search-field-content">
+        <%= form.label :venue_type_id, "Тип площадки" %>
+        <%= form.collection_select :venue_type_id, venue_types, :id, :name,
+              include_blank: "Все типы", selected: filters[:venue_type_id] %>
+      </div>
+    </div>
+    <div class="search-field">
+      <div class="search-field-content">
+        <%= form.label :max_hourly_rate, "Стоимость до, ₽/час" %>
+        <%= form.text_field :max_hourly_rate, value: filters[:max_hourly_rate], inputmode: "decimal", placeholder: "Любая" %>
+      </div>
+    </div>
     <%= form.button type: "submit", class: "search-button" do %>
       <%= home_icon :search %>
       Найти площадку

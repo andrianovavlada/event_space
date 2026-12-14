@@ -7,12 +7,31 @@
   end
 
   def venue_photo(venue)
-    case venue.name.to_s.downcase
-    when /конференц/ then "venue-conference.jpg"
-    when /переговор/ then "venue-meeting.jpg"
-    when /семинар|лекторий|аудитория|мастерская/ then "venue-seminar.jpg"
+    return venue.images.first if venue.images.attached?
+
+    case venue.venue_type.name.downcase
+    when "конференц-зал" then "venue-conference.jpg"
+    when "переговорная" then "venue-meeting.jpg"
+    when "зал для семинаров" then "venue-seminar.jpg"
+    when "лекторий" then "venue-lectoriy.jpg"
+    when "лофт" then "venue-loft.jpg"
+    when "студия" then "venue-studio.jpg"
+    when "учебный зал" then "venue-training.jpg"
     else "hero-background.jpg"
     end
+  end
+
+  def venue_rating(venue)
+    return "Пока нет оценок" if venue.average_rating.nil?
+
+    "#{number_with_precision(venue.average_rating, precision: 2, separator: ',')} из 5"
+  end
+
+  def venue_full_address(venue)
+    city = venue.city.name
+    return venue.address if venue.address.start_with?(city)
+
+    "#{city}, #{venue.address}"
   end
 
   def venue_capacity(venue)
