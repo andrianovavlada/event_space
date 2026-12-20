@@ -1,0 +1,25 @@
+<% content_for :title, "#{@title} — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <header class="bookings-heading"><h1><%= @title %></h1></header>
+  <nav class="booking-actions" aria-label="Справочники">
+    <%= link_to "Города", admin_catalogs_path("cities"), class: "account-button" %>
+    <%= link_to "Типы площадок", admin_catalogs_path("venue_types"), class: "account-button" %>
+    <%= link_to "Оборудование", admin_catalogs_path("equipment"), class: "account-button" %>
+  </nav>
+  <div class="bookings-list admin-entries">
+    <section class="venue-panel">
+      <h2>Добавить запись</h2>
+      <%= render "form", entry: @new_entry %>
+    </section>
+    <% @entries.each do |entry| %>
+      <article class="venue-panel">
+        <%= render "form", entry: entry %>
+        <div class="booking-actions">
+          <%= button_to "Удалить", admin_catalog_path(@catalog, entry), method: :delete, class: "account-button",
+                form: { data: { turbo_confirm: "Удалить запись справочника?" } } %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>

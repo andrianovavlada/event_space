@@ -1,0 +1,27 @@
+<% content_for :title, "Управление площадками — EventSpace" %>
+
+<section class="container bookings-page">
+  <header class="bookings-heading">
+    <h1>Управление площадками</h1>
+    <%= link_to "Добавить площадку", new_admin_venue_path, class: "account-button account-button-primary" %>
+  </header>
+  <% if @venues.empty? %><p>Площадок пока нет.</p><% end %>
+  <div class="bookings-list">
+    <% @venues.each do |venue| %>
+      <article class="venue-panel">
+        <header class="booking-card-heading">
+          <h2><%= venue.name %></h2>
+          <span class="booking-status"><%= venue.is_active? ? "Опубликована" : "Снята с публикации" %></span>
+        </header>
+        <p><%= venue_full_address(venue) %> · <%= venue.venue_type.name %></p>
+        <p><%= venue_capacity(venue) %> · <%= venue_hourly_rate(venue) %></p>
+        <% if venue.equipment_items.any? %><p><%= venue.equipment_items.map(&:name).sort.join(", ") %></p><% end %>
+        <div class="booking-actions">
+          <%= link_to "Редактировать", edit_admin_venue_path(venue), class: "account-button" %>
+          <%= button_to "Удалить/снять с публикации", admin_venue_path(venue), method: :delete, class: "account-button",
+                form: { data: { turbo_confirm: "Продолжить? История бронирований и отзывы будут сохранены." } } %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>

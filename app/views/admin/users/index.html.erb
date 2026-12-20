@@ -1,0 +1,28 @@
+<% content_for :title, "Пользователи — EventSpace" %>
+
+<section class="container bookings-page">
+  <header class="bookings-heading">
+    <h1>Пользователи</h1>
+  </header>
+  <div class="admin-user-groups">
+    <% @user_groups.each do |title, users| %>
+      <section class="booking-group">
+        <h2><%= title %></h2>
+        <% if users.empty? %>
+          <p class="venue-panel">В этом разделе пока нет пользователей.</p>
+        <% else %>
+          <div class="bookings-list">
+            <% users.each do |user| %>
+              <article class="venue-panel admin-user">
+                <div>
+                  <h3><%= user.name %></h3>
+                  <p><%= user.email %> · <%= user.role.name %></p>
+                </div>
+              </article>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+</section>

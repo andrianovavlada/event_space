@@ -1,0 +1,74 @@
+<% content_for :title, "#{title} — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <header class="bookings-heading">
+    <h1><%= title %></h1>
+    <%= link_to "К списку площадок", admin_venues_path, class: "account-button" %>
+  </header>
+  <div class="venue-panel">
+    <%= form_with model: [ :admin, @venue ], multipart: true, class: "auth-form booking-form" do |form| %>
+      <%= render "admin/form_errors", record: @venue %>
+      <div class="auth-field">
+        <%= form.label :name, "Название" %>
+        <%= form.text_field :name, required: true %>
+      </div>
+      <div class="auth-field">
+        <%= form.label :city_id, "Город" %>
+        <%= form.collection_select :city_id, @cities, :id, :name, { include_blank: "Выберите город" }, required: true %>
+      </div>
+      <div class="auth-field">
+        <%= form.label :venue_type_id, "Тип площадки" %>
+        <%= form.collection_select :venue_type_id, @types, :id, :name, { include_blank: "Выберите тип" }, required: true %>
+      </div>
+      <div class="auth-field">
+        <%= form.label :address, "Адрес" %>
+        <%= form.text_field :address, required: true %>
+      </div>
+      <div class="auth-field">
+        <%= form.label :description, "Описание" %>
+        <%= form.text_area :description, rows: 5, required: true %>
+      </div>
+      <div class="booking-hour-fields">
+        <div class="auth-field">
+          <%= form.label :capacity, "Вместимость" %>
+          <%= form.number_field :capacity, min: 1, required: true %>
+        </div>
+        <div class="auth-field">
+          <%= form.label :hourly_rate, "Стоимость, ₽/час" %>
+          <%= form.number_field :hourly_rate, min: 0, step: 0.01, required: true %>
+        </div>
+      </div>
+      <fieldset class="profile-fields">
+        <legend>Оборудование</legend>
+        <%= form.collection_check_boxes :equipment_item_ids, @equipment, :id, :name do |item| %>
+          <%= item.label(class: "admin-checkbox") { item.check_box + item.text } %>
+        <% end %>
+      </fieldset>
+      <fieldset class="profile-fields">
+        <legend>Фотографии</legend>
+        <% photos = @existing_photos || (@venue.persisted? ? @venue.images_attachments.includes(:blob) : []) %>
+        <% if photos.any? %>
+          <div class="admin-photos">
+            <% photos.each do |photo| %>
+              <label>
+                <%= image_tag photo, alt: "", loading: "lazy" %>
+                <span><%= check_box_tag "venue[remove_photo_ids][]", photo.id, false, id: "remove_photo_#{photo.id}" %> Удалить фото</span>
+              </label>
+            <% end %>
+          </div>
+          <small>Чтобы заменить фото, отметьте его для удаления и добавьте новое.</small>
+        <% end %>
+        <div class="auth-field">
+          <%= form.label :photos, "Добавить фотографии" %>
+          <%= form.file_field :photos, multiple: true, include_hidden: false, accept: "image/jpeg,image/png,image/webp",
+                aria: { describedby: "venue-photo-hint" } %>
+          <small id="venue-photo-hint">JPEG, PNG или WebP, до 5 МБ на файл.</small>
+        </div>
+      </fieldset>
+      <%= form.label :is_active, class: "admin-checkbox" do %>
+        <%= form.check_box :is_active %> Опубликована в каталоге
+      <% end %>
+      <%= form.submit "Сохранить площадку", class: "auth-submit" %>
+    <% end %>
+  </div>
+</section>

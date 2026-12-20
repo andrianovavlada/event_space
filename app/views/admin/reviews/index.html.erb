@@ -1,0 +1,20 @@
+<% content_for :title, "Управление отзывами — EventSpace" %>
+
+<section class="container bookings-page">
+  <header class="bookings-heading"><h1>Управление отзывами</h1></header>
+  <% if @reviews.empty? %><p>Отзывов пока нет.</p><% end %>
+  <div class="bookings-list">
+    <% @reviews.each do |review| %>
+      <article class="venue-panel">
+        <header class="booking-card-heading">
+          <h2><%= review.venue.name %></h2>
+          <span class="booking-status"><%= review.rating %> из 5</span>
+        </header>
+        <p><strong><%= review.user.name %></strong></p>
+        <p class="admin-review-body"><%= review.body %></p>
+        <%= button_to "Удалить отзыв", admin_review_path(review), method: :delete, class: "account-button",
+              form: { data: { turbo_confirm: "Удалить отзыв?" } } %>
+      </article>
+    <% end %>
+  </div>
+</section>
