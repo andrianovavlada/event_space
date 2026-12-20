@@ -6,9 +6,11 @@
 
 # Ignore bundler config.
 /.bundle
+/.ruby-lsp/
 
 # Ignore all environment files.
 /.env*
+!/.env.example
 
 # Ignore all logfiles and tempfiles.
 /log/*
@@ -32,8 +34,4 @@
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key
-
-# Local environment variables
-.env
-.env.*
-!.env.example
+/config/credentials/*.key
