@@ -1,0 +1,52 @@
+<article class="venue-panel booking-card">
+  <header class="booking-card-heading">
+    <%= content_tag heading, link_to(booking.venue.name, venue_path(booking.venue)) %>
+    <span class="booking-status booking-status--<%= booking.booking_status.code %>"><%= booking.booking_status.name %></span>
+  </header>
+  <dl class="booking-details">
+    <div>
+      <dt>Начало (МСК)</dt>
+      <dd><%= tag.time booking.start_at.strftime("%d.%m.%Y, %H:%M"), datetime: booking.start_at.iso8601 %></dd>
+    </div>
+    <div>
+      <dt>Окончание (МСК)</dt>
+      <dd><%= tag.time booking.end_at.strftime("%d.%m.%Y, %H:%M"), datetime: booking.end_at.iso8601 %></dd>
+    </div>
+    <div><dt>Адрес</dt><dd><%= venue_full_address(booking.venue) %></dd></div>
+    <div><dt>Участники</dt><dd><%= booking.guest_count || "Не указано" %></dd></div>
+    <div>
+      <dt>Итоговая стоимость</dt>
+      <dd><%= booking.total_price ? number_to_currency(booking.total_price, unit: "₽", format: "%n %u", separator: ",", delimiter: " ") : "Не указана" %></dd>
+    </div>
+    <% if booking.event_name.present? %>
+      <div><dt>Мероприятие</dt><dd><%= booking.event_name %></dd></div>
+    <% end %>
+    <% if booking.comment.present? %>
+      <div class="booking-comment"><dt>Комментарий</dt><dd><%= booking.comment %></dd></div>
+    <% end %>
+    <% if booking.admin_comment.present? %>
+      <div class="booking-comment"><dt>Комментарий администратора</dt><dd><%= booking.admin_comment %></dd></div>
+    <% end %>
+  </dl>
+  <% if current_user.client? && booking.cancellable? %>
+    <div class="booking-actions">
+      <%= button_to "Отменить бронирование", cancel_booking_path(booking), method: :patch,
+            class: "account-button", form: { data: { turbo_confirm: "Отменить бронирование?" } } %>
+    </div>
+  <% end %>
+  <% if booking.review %>
+    <div class="booking-review">
+      <strong>Ваш отзыв · <%= booking.review.rating %> из 5</strong>
+      <p><%= booking.review.body %></p>
+      <div class="booking-actions">
+        <%= link_to "Редактировать отзыв", edit_booking_review_path(booking), class: "account-button" %>
+        <%= button_to "Удалить отзыв", booking_review_path(booking), method: :delete, class: "account-button",
+              form: { data: { turbo_confirm: "Удалить отзыв?" } } %>
+      </div>
+    </div>
+  <% elsif current_user.client? && booking.reviewable? %>
+    <div class="booking-actions">
+      <%= link_to "Оставить отзыв", new_booking_review_path(booking), class: "auth-submit profile-edit-button" %>
+    </div>
+  <% end %>
+</article>

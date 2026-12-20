@@ -1,0 +1,30 @@
+<% content_for :title, "#{title} — EventSpace" %>
+
+<section class="container bookings-page profile-page">
+  <header class="bookings-heading">
+    <h1><%= title %></h1>
+    <%= link_to "К бронированию", booking_path(@booking), class: "account-button" %>
+  </header>
+  <div class="venue-panel">
+    <h2><%= @booking.venue.name %></h2>
+    <%= form_with model: @review, url: booking_review_path(@booking), class: "auth-form booking-form" do |form| %>
+      <% if @review.errors.any? %>
+        <ul class="field-error" role="alert">
+          <% @review.errors.each do |error| %>
+            <li><%= error.message %></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <div class="auth-field">
+        <%= form.label :rating, "Оценка" %>
+        <%= form.select :rating, (1..5).map { |rating| ["#{rating} из 5", rating] },
+              { include_blank: "Выберите оценку" }, required: true %>
+      </div>
+      <div class="auth-field">
+        <%= form.label :body, "Текст отзыва" %>
+        <%= form.text_area :body, rows: 5, maxlength: 2000, required: true %>
+      </div>
+      <%= form.submit "Сохранить отзыв", class: "auth-submit" %>
+    <% end %>
+  </div>
+</section>

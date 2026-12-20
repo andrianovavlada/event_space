@@ -10,10 +10,21 @@
       <div class="venue-cover-content">
         <h1><%= @venue.name %></h1>
         <% if @venue.city %>
-          <p><%= home_icon :pin %> <%= @venue.city.name %></p>
+          <p><%= home_icon :pin %> <%= @venue.city.name %> · <%= @venue.venue_type.name %></p>
         <% end %>
       </div>
     </header>
+
+    <% additional_photos = @venue.images.drop(1) %>
+    <% if additional_photos.any? %>
+      <div class="venue-gallery" aria-label="Фотографии площадки">
+        <% additional_photos.each_with_index do |photo, index| %>
+          <%= link_to url_for(photo) do %>
+            <%= image_tag photo, alt: "#{@venue.name} — фото #{index + 2}", loading: "lazy" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
 
     <dl class="venue-facts">
       <div class="venue-fact">
@@ -26,7 +37,7 @@
       </div>
       <div class="venue-fact">
         <dt>Адрес</dt>
-        <dd><%= @venue.address.presence || "Адрес уточняется" %></dd>
+        <dd><%= venue_full_address(@venue) %></dd>
       </div>
     </dl>
 
@@ -34,11 +45,34 @@
       <section class="venue-panel">
         <h2>О площадке</h2>
         <%= simple_format(@venue.description.presence || "Описание пока не добавлено.") %>
+        <h3>Оборудование</h3>
+        <% if @venue.equipment_items.any? %>
+          <ul class="venue-equipment">
+            <% @venue.equipment_items.map(&:name).sort.each do |name| %>
+              <li><%= name %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p>Оборудование не указано.</p>
+        <% end %>
       </section>
 
       <section class="venue-panel venue-calendar">
         <h2><%= home_icon :calendar %> Свободное время</h2>
-        <% if @venue.availability_configured? %>
+        <%= form_with url: venue_path(@venue), method: :get, class: "venue-date-form" do |form| %>
+          <% @filters.except(:date).compact_blank.each do |key, value| %>
+            <%= form.hidden_field key, value: value %>
+          <% end %>
+          <div class="auth-field">
+            <%= form.label :date, "Дата мероприятия" %>
+            <%= form.date_field :date, value: @calendar_start, min: Date.current, required: true %>
+          </div>
+          <%= form.submit "Показать", class: "account-button" %>
+        <% end %>
+        <% if @calendar_date_error %>
+          <p class="field-error" role="alert">Выберите сегодняшнюю или будущую дату.</p>
+        <% end %>
+        <% if @venue.is_active? %>
           <p class="venue-calendar-caption">30 дней с <%= @calendar_start.strftime("%d.%m.%Y") %> · МСК</p>
         <% end %>
         <% if @calendar.any? %>
@@ -54,21 +88,33 @@
               </div>
             <% end %>
           </dl>
-        <% elsif @venue.availability_configured? %>
+        <% elsif @venue.is_active? %>
           <p>В этом периоде свободного времени нет.</p>
         <% else %>
-          <p>Календарь площадки ещё не настроен.</p>
+          <p>Площадка снята с публикации.</p>
+        <% end %>
+        <% if @venue.is_active? && (!logged_in? || current_user.client?) %>
+          <div class="venue-booking-action">
+            <%= link_to "Забронировать", new_venue_booking_path(@venue, date: @calendar_start.iso8601),
+                  class: "auth-submit profile-edit-button" %>
+          </div>
         <% end %>
       </section>
 
       <section class="venue-panel">
         <h2>Отзывы</h2>
+        <p class="venue-average-rating">Средняя оценка: <%= venue_rating(@venue) %></p>
         <% if @reviews.any? %>
           <ul class="venue-reviews">
             <% @reviews.each do |review| %>
               <li>
                 <strong><%= review.user.name %></strong>
                 <span>Оценка: <%= review.rating %> из 5</span>
+                <span>
+                  Бронирование:
+                  <%= tag.time review.booking.start_at.strftime("%d.%m.%Y, %H:%M"), datetime: review.booking.start_at.iso8601 %> –
+                  <%= tag.time review.booking.end_at.strftime("%H:%M"), datetime: review.booking.end_at.iso8601 %> МСК
+                </span>
                 <%= simple_format(review.body) %>
               </li>
             <% end %>
